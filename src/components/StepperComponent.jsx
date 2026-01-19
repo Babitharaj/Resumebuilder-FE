@@ -1,0 +1,452 @@
+import * as React from "react";
+import Box from "@mui/material/Box";
+import Stepper from "@mui/material/Stepper";
+import Step from "@mui/material/Step";
+import StepLabel from "@mui/material/StepLabel";
+import Button from "@mui/material/Button";
+import Typography from "@mui/material/Typography";
+import TextField from "@mui/material/TextField";
+import Container from "@mui/material/Container";
+import { Link } from "react-router-dom";
+import { addResumeAPI } from "../services/AllApi";
+import Swal from "sweetalert2";
+
+const StepperComponent = ({ resumeData, setResumeData, setIsFinishClick }) => {
+  // console.log(resumeData);
+  const steps = [
+    "Basic Information",
+    "Contact Details",
+    "Education Details",
+    "Work Experrience",
+    "Skills & Certifications",
+    "Summary & Submit",
+  ];
+
+  const skillSugg = ["React", "Node", "Express", "MongoDB"];
+
+  const [activeStep, setActiveStep] = React.useState(0);
+  const [skillInp, setSkillInp] = React.useState("");
+
+  const handleNext = () => {
+    setActiveStep((prevActiveStep) => prevActiveStep + 1);
+  };
+
+  const handleBack = () => {
+    setActiveStep((prevActiveStep) => prevActiveStep - 1);
+  };
+
+  const handleReset = () => {
+    setActiveStep(0);
+  };
+
+  const onAddSkill = (skill) => {
+    if (resumeData.skills.includes(skill)) {
+      alert("Skill is already added");
+    } else {
+      setResumeData({ ...resumeData, skills: [...resumeData.skills, skill] });
+    }
+  };
+
+  const handleFinishClick = async () => {
+    try {
+      if (
+        resumeData.fullName == "" ||
+        resumeData.jobTitle == "" ||
+        resumeData.jobLocation == "" ||
+        resumeData.email == "" ||
+        resumeData.phNo == "" ||
+        resumeData.gitLink == "" ||
+        resumeData.LinkedinLink == "" ||
+        resumeData.portfolioLink == "" ||
+        resumeData.courseName == "" ||
+        resumeData.collegeName == "" ||
+        resumeData.university == "" ||
+        resumeData.yop == "" ||
+        resumeData.jobName == "" ||
+        resumeData.companyName == "" ||
+        resumeData.companyLocation == "" ||
+        resumeData.jobDuration == "" ||
+        resumeData.skills == [] ||
+        resumeData.summary == ""
+      ) {
+        Swal.fire({
+          title: "Fill",
+          text: "Please fill the form",
+          icon: "question",
+        });
+      } else {
+        let apiResponse = await addResumeAPI(resumeData);
+        if (apiResponse.status == 201) {
+          Swal.fire({
+            title: "Success",
+            text: "Sucessfully added",
+            icon: "success",
+          });
+          setIsFinishClick(true);
+
+          setTimeout(() => {
+            setResumeData({
+              fullName: "",
+              jobTitle: "",
+              jobLocation: "",
+              email: "",
+              phNo: "",
+              gitLink: "",
+              LinkedinLink: "",
+              portfolioLink: "",
+              courseName: "",
+              collegeName: "",
+              university: "",
+              yop: "",
+              jobName: "",
+              companyName: "",
+              companyLocation: "",
+              jobDuration: "",
+              skills: [],
+              summary: "",
+            });
+
+            setIsFinishClick(false);
+          }, 2000);
+
+          setActiveStep(0);
+        } else {
+          Swal.fire({
+            title: "Error!",
+            text: "Something went wrong while adding",
+            icon: "error",
+          });
+        }
+      }
+    } catch (error) {
+      console.log(error);
+      Swal.fire({
+        title: "Error!",
+        text: "Something went wrong while adding",
+        icon: "error",
+      });
+    }
+  };
+
+  const renderForm = () => {
+    switch (activeStep) {
+      case 0:
+        return (
+          <Box>
+            <Typography className="fs-4 fw-600" variant="h5">
+              Personal Details
+            </Typography>
+            <TextField
+              onChange={(e) =>
+                setResumeData({ ...resumeData, fullName: e.target.value })
+              }
+              value={resumeData.fullName}
+              className="w-100"
+              id="standard-basic"
+              label="Full Name"
+              variant="standard"
+            />
+            <TextField
+              onChange={(e) =>
+                setResumeData({ ...resumeData, jobTitle: e.target.value })
+              }
+              value={resumeData.jobTitle}
+              className="w-100"
+              id="standard-basic"
+              label="Job Title"
+              variant="standard"
+            />
+            <TextField
+              onChange={(e) =>
+                setResumeData({ ...resumeData, jobLocation: e.target.value })
+              }
+              value={resumeData.jobLocation}
+              className="w-100"
+              id="standard-basic"
+              label="Location"
+              variant="standard"
+            />
+          </Box>
+        );
+
+      case 1:
+        return (
+          <Box>
+            <Typography className="fs-4 fw-600" variant="h5">
+              Contact Details
+            </Typography>
+            <TextField
+              onChange={(e) =>
+                setResumeData({ ...resumeData, email: e.target.value })
+              }
+              value={resumeData.email}
+              className="w-100"
+              id="standard-basic"
+              label="Email"
+              variant="standard"
+            />
+            <TextField
+              onChange={(e) =>
+                setResumeData({ ...resumeData, phNo: e.target.value })
+              }
+              value={resumeData.phNo}
+              className="w-100"
+              id="standard-basic"
+              label="Phone Number"
+              variant="standard"
+            />
+            <TextField
+              onChange={(e) =>
+                setResumeData({ ...resumeData, gitLink: e.target.value })
+              }
+              value={resumeData.gitLink}
+              className="w-100"
+              id="standard-basic"
+              label="GitHub Profile Link"
+              variant="standard"
+            />
+            <TextField
+              onChange={(e) =>
+                setResumeData({ ...resumeData, LinkedinLink: e.target.value })
+              }
+              value={resumeData.LinkedinLink}
+              className="w-100"
+              id="standard-basic"
+              label="LinkedIn Profile Link"
+              variant="standard"
+            />
+            <TextField
+              onChange={(e) =>
+                setResumeData({ ...resumeData, portfolioLink: e.target.value })
+              }
+              value={resumeData.portfolioLink}
+              className="w-100"
+              id="standard-basic"
+              label="Portfolio Link"
+              variant="standard"
+            />
+          </Box>
+        );
+
+      case 2:
+        return (
+          <Box>
+            <Typography className="fs-4 fw-600" variant="h5">
+              Educational Details
+            </Typography>
+            <TextField
+              onChange={(e) =>
+                setResumeData({ ...resumeData, courseName: e.target.value })
+              }
+              value={resumeData.courseName}
+              className="w-100"
+              id="standard-basic"
+              label="Course Name"
+              variant="standard"
+            />
+            <TextField
+              onChange={(e) =>
+                setResumeData({ ...resumeData, collegeName: e.target.value })
+              }
+              value={resumeData.collegeName}
+              className="w-100"
+              id="standard-basic"
+              label="College Name"
+              variant="standard"
+            />
+            <TextField
+              onChange={(e) =>
+                setResumeData({ ...resumeData, university: e.target.value })
+              }
+              value={resumeData.university}
+              className="w-100"
+              id="standard-basic"
+              label="University"
+              variant="standard"
+            />
+            <TextField
+              onChange={(e) =>
+                setResumeData({ ...resumeData, yop: e.target.value })
+              }
+              value={resumeData.yop}
+              className="w-100"
+              id="standard-basic"
+              label="Year of Passout"
+              variant="standard"
+            />
+          </Box>
+        );
+
+      case 3:
+        return (
+          <Box>
+            <Typography className="fs-4 fw-600" variant="h5">
+              Work Details
+            </Typography>
+            <TextField
+              onChange={(e) =>
+                setResumeData({ ...resumeData, jobName: e.target.value })
+              }
+              value={resumeData.jobName}
+              className="w-100"
+              id="standard-basic"
+              label="Job or Internship"
+              variant="standard"
+            />
+            <TextField
+              onChange={(e) =>
+                setResumeData({ ...resumeData, companyName: e.target.value })
+              }
+              value={resumeData.companyName}
+              className="w-100"
+              id="standard-basic"
+              label="Company Name"
+              variant="standard"
+            />
+            <TextField
+              onChange={(e) =>
+                setResumeData({
+                  ...resumeData,
+                  companyLocation: e.target.value,
+                })
+              }
+              value={resumeData.companyLocation}
+              className="w-100"
+              id="standard-basic"
+              label="Location"
+              variant="standard"
+            />
+            <TextField
+              onChange={(e) =>
+                setResumeData({ ...resumeData, jobDuration: e.target.value })
+              }
+              value={resumeData.jobDuration}
+              className="w-100"
+              id="standard-basic"
+              label="Duration"
+              variant="standard"
+            />
+          </Box>
+        );
+
+      case 4:
+        return (
+          <Box>
+            <Typography className="fs-4 fw-600" variant="h5">
+              Skills{" "}
+            </Typography>
+            <TextField
+              onChange={(e) => setSkillInp(e.target.value)}
+              className="w-100 my-2"
+              id="standard-basic"
+              label="Add Skills"
+              variant="standard"
+            />
+            <Button
+              onClick={() => onAddSkill(skillInp.toUpperCase())}
+              className="my-2"
+              variant="contained"
+            >
+              ADD
+            </Button>
+            <Typography className="fs-5 fw-600" variant="h5">
+              Suggestions:
+            </Typography>
+
+            <Box className="d-flex justify-content-between">
+              {skillSugg.map((eachSkill, i) => (
+                <div key={i}>
+                  <Button
+                    onClick={() => onAddSkill(eachSkill.toUpperCase())}
+                    className="mt-2"
+                    variant="contained"
+                  >
+                    {eachSkill}
+                  </Button>
+                </div>
+              ))}
+            </Box>
+          </Box>
+        );
+      case 5:
+        return (
+          <Box>
+            <Typography className="fs-4 fw-600" variant="h5">
+              Professional Summary
+            </Typography>
+
+            <TextField
+              onChange={(e) =>
+                setResumeData({ ...resumeData, summary: e.target.value })
+              }
+              value={resumeData.summary}
+              className="w-100 my-2"
+              id="standard-multiline-static"
+              label="Write a short summary of yourself"
+              multiline
+              rows={3}
+              variant="standard"
+              defaultValue="I'm a passionate full-stack developer with hands-on experience in React,Node.."
+            />
+          </Box>
+        );
+    }
+  };
+
+  return (
+    <Container sx={{ width: "100%" }}>
+      <Stepper activeStep={activeStep}>
+        {steps.map((label, index) => {
+          const stepProps = {};
+          const labelProps = {};
+
+          return (
+            <Step key={label} {...stepProps}>
+              <StepLabel {...labelProps} className="fs-5">
+                {label}
+              </StepLabel>
+            </Step>
+          );
+        })}
+      </Stepper>
+      {activeStep === steps.length ? (
+        <React.Fragment>
+          <Typography sx={{ mt: 2, mb: 1 }}>
+            All steps completed - you&apos;re finished
+          </Typography>
+          <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
+            <Box sx={{ flex: "1 1 auto" }} />
+            <Button onClick={handleReset}>Reset</Button>
+          </Box>
+        </React.Fragment>
+      ) : (
+        <React.Fragment>
+          <Typography className="fs-5" sx={{ mt: 2, mb: 1 }}>
+            Step {activeStep + 1}
+          </Typography>
+          {renderForm()}
+
+          <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
+            <Button
+              color="inherit"
+              disabled={activeStep === 0}
+              onClick={handleBack}
+              sx={{ mr: 1 }}
+            >
+              Back
+            </Button>
+            <Box sx={{ flex: "1 1 auto" }} />
+
+            {activeStep === steps.length - 1 ? (
+              <Button onClick={handleFinishClick}>Finish</Button>
+            ) : (
+              <Button onClick={handleNext}>Next</Button>
+            )}
+          </Box>
+        </React.Fragment>
+      )}
+    </Container>
+  );
+};
+
+export default StepperComponent;
